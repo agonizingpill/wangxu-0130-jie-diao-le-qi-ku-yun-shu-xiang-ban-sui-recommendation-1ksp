@@ -1,5 +1,6 @@
 """CLI and HTTP command table for 借调 · 乐器库运输箱伴随推荐."""
 from domain import tours, instruments, cases, preferences, recommendations
+from domain import custody
 
 ALL = ("viewer", "operator", "admin")
 TEAM = ("operator", "admin")
@@ -68,3 +69,10 @@ NO_REPLAY = NO_REPLAY | {'plan-tour-cases'}
 
 
 OPERATIONS['report-case-damage'] = (tour_freight.mark_damage, TEAM)
+
+# 过夜寄存交接：开单与接走是写操作（支持幂等键重试），点件与查单是只读操作。
+OPERATIONS['open-custody-handoff'] = (custody.handoff, TEAM)
+OPERATIONS['release-custody-instrument'] = (custody.release_instrument, TEAM)
+OPERATIONS['inspect-custody-handoff'] = (custody.inspect_handoff, ALL)
+OPERATIONS['list-pending-custody'] = (custody.list_pending, ALL)
+NO_REPLAY = NO_REPLAY | {'inspect-custody-handoff', 'list-pending-custody'}

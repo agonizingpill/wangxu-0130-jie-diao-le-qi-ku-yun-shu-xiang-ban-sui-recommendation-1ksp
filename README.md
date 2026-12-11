@@ -40,3 +40,14 @@ python3 -m app call plan-tour-cases --body '{"tour": "tour-winter", "performer":
 ```
 
 确认数据的在线传播时，查询 `inspect-recommendation` 可读取持久化回执。
+
+## 过夜寄存交接
+
+发车时，同趟登记却没装上车的乐器（含运输事故后被装箱计划剔除、仍在库中的乐器）统一签给一家保管方过夜，一份交接单逐件点清，当晚只付一处寄存费。整趟都装走不开单，同车次重试不重复开单；签单后的晚到接走逐件释放，原单始终保留签给哪家、当时交了哪两件。规则与命令见 [过夜寄存交接](docs/custody.md)。
+
+```sh
+python3 -m app call open-custody-handoff --role operator --request-key handoff-winter \
+  --body '{"tour": "tour-winter", "performer": "岑号", "vehicle_limit_kg": 40, "rain": true}'
+python3 -m app call list-pending-custody --body '{"tour": "tour-winter", "performer": "岑号", "vehicle_limit_kg": 40}'
+python3 -m app call inspect-custody-handoff --body '{"tour": "tour-winter"}'
+```
